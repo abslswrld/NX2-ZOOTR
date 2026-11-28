@@ -4,7 +4,18 @@ Newest first. Dates are when the work was done.
 
 ## 2026-11-28
 
-### Phase 2, part 4: Kokiri Forest closed out (to test in game)
+### Phase 2, part 4 passed in game
+One new file with `--fix open_forest`, no sword, no shield; all five steps good:
+- Mido stands aside and Link walks past him. His line: "The Great Mido will never acknowledge you!" (his
+  line after he let Link pass).
+- The Deku Tree's scene plays and it opens its mouth; Link walks in and back out. The quest step Mido would
+  have moved on is not needed.
+- The Kokiri at the bridge stands aside, with no invisible wall.
+- On the bridge Saria's goodbye plays (the first crossing, before the Deku Tree), Link gets the Fairy Ocarina
+  and goes on to Hyrule Field.
+- Back in Kokiri Forest, Link walks freely between the forest and the bridge.
+
+### Phase 2, part 4: Kokiri Forest closed out
 Branch `claude/kokiri-forest-close`. Test build and checklist: `out\TEST_CHECKLIST.md`.
 
 - **The Kokiri Forest exit setting (decision 14), `--fix open_forest`.** The user chose what "open" opens:
