@@ -186,6 +186,10 @@ The roadmap built on it is `docs/ROADMAP.md` (approved 2026-11-23).
     first, so one of each kind stays for sale as long as possible. It is `shelf_rank` in
     `data/world/KokiriForest.json`, read by `World.shop_shelves(n)`; the same for the child's and the adult's
     shelves.
+53. **The Kokiri Forest exit setting "open" opens the exit and Mido** (the user, 2026-11-28: "Exit and mido"):
+    a new file starts with the Kokiri at the bridge to Hyrule Field and Mido on the way to the Deku Tree both
+    already stepped aside (`--fix open_forest`). "Closed" is the game's own: the bridge opens after the Deku
+    Tree, Mido for the Kokiri Sword and the Deku Shield. The logic's `open_forest` already meant both.
 
 ## Flagged as unknown (research before any promise)
 - Changing when the bridge appears, when the Light Arrow cutscene plays, and a "reward for a condition".

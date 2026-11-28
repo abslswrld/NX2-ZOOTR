@@ -4,6 +4,43 @@ Newest first. Dates are when the work was done.
 
 ## 2026-11-28
 
+### Phase 2, part 4: Kokiri Forest closed out (to test in game)
+Branch `claude/kokiri-forest-close`. Test build and checklist: `out\TEST_CHECKLIST.md`.
+
+- **The Kokiri Forest exit setting (decision 14), `--fix open_forest`.** The user chose what "open" opens:
+  "Exit and mido" (decision 53). Found in the game's files:
+  - **The bridge to Hyrule Field:** an invisible wall (`FldObj_AirWall_Player_GenerateNavMesh`,
+    `KokiriForest_Child_Dynamic`) is there while `KokiriForest_Npc_Kokiri_007_Child_Blocker_00` holds, a saved
+    flag that is true on a new file. The Kokiri there (`Npc_Kokiri_007_Child`) sets it false when Link talks to
+    him after the Deku Tree, his area of blocking reactions is deleted by it, and his schedule has a part for
+    it being false (`IsReverseCondition`): where he stands once he stepped aside.
+  - **Mido on the way to the Deku Tree:** a wall the same way, by `KokiriForest_Npc_Kokiri_Mido_Child_Blocker`
+    (true on a new file), which he sets false when Link shows him the Kokiri Sword and the Deku Shield; his
+    area of blocking reactions (`Logic/KokiriForest_Child_Level_All_02_35ae`) is deleted by it. Where he stands
+    goes by the quest step he moves on at the same time (`Meet_DekuTree_IsAfter_Step02_Exp`), not by the flag.
+  - **So the setting:** a new file starts with both flags false (the start state, as `skippable_opening` adds
+    its flag), and Mido's schedule after that quest step becomes his default, as the rock circle's Kokiri's
+    did (`kokiri_circle_after_dungeons`, passed in game). That part of his schedule has a talk and a line when
+    Link comes near; his default has one entry, and a longer list would need a size rule nobody measured for
+    schedules (`tools/sizes.py`), so it gets the talk only.
+  - **"Closed"** is the game's own and needs nothing. The logic already read `open_forest` as both ways open
+    (`data/helpers.json` `can_leave_forest`; `KF Main` -> `KF Outside Deku Tree`).
+  - **Not known before the in-game test:** the Deku Tree's quest step stays where Mido would have moved it on
+    (the game moves it when he lets Link pass); and Saria's goodbye on the bridge is not tied to the Deku Tree
+    in the game's files (it plays the first time Link walks onto the bridge, `Logic/..._ddcd`), so it should
+    play the first time a child crosses, before the Deku Tree.
+- **The cutscenes (decision 48):** the cutscene list has 43 scenes for Kokiri Forest (22 story scenes, 10
+  lead-ins, 9 small, 2 system); only the opening (`Dm_Kokiri_0000`) has the "no skip" setting, and
+  `--fix skippable_opening` (every test build) removes it. Nothing more to build.
+- **Every spot:** one build puts an item on all 112 item checks of the Kokiri Forest map (its 4 gossip stones
+  give no item; the 4 adult corner rocks are never used): 33 rocks, 24 loose items, 18 bushes, 16 shelves, 8
+  pots, 7 chests, 3 Gold Skulltulas, 2 gifts, 1 scrub. Unique items are never on two checks; loose rupees and
+  Pieces of Heart repeat, as in the game. Each is read back from the mod folder (the shelves from the
+  shopkeeper's list, the gifts from their flows, the scrub on its 4 placements).
+- **`tests/kokiri_forest_check.py`** (new; a row of `STEPS` and of `README.md`).
+- **Tests:** the full run (`python tests/run_all.py`, 33 scripts) passed.
+- **Test build:** the six standing fixes and `--fix open_forest`; nothing else changed (no item moved, so no gold rupee).
+
 ### Phase 2, part 3 passed in game (third build)
 - **In game (the user, 2026-11-28, on the new Longshot), every line good:**
   - **Run 1, no chest opened:** the bomb bag shelf (left alcove, top right) and the Silver Scale shelf (left
