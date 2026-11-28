@@ -433,6 +433,19 @@ checks, none with an ID; Inside the Deku Tree no data yet.
      part of the test.
 4. **Kokiri Forest closed out:** its every-spot build script, the Kokiri Forest exit setting (D14: closed until
    the Deku Tree / open), and the check that its cutscenes can be skipped (D48).
+   **Passed in game 2026-11-28** (`tests/kokiri_forest_check.py`):
+   - **the exit setting:** `--fix open_forest` ("open" = the exit and Mido, D53). The game's walls at the bridge
+     and by Mido are there while two saved flags hold (true on a new file); the setting starts a new file with
+     both false, and Mido's schedule after he let Link pass becomes his default (the bridge Kokiri's schedule
+     goes by his flag already). "Closed" is the game's own. In game, on a new file with no sword or shield:
+     Mido stands aside ("The Great Mido will never acknowledge you!"), the Deku Tree's scene plays and it opens
+     its mouth (its quest step not moved on by Mido does not matter), the bridge Kokiri stands aside with no
+     wall, Saria's goodbye plays on the first crossing (before the Deku Tree) with the Fairy Ocarina, and Link
+     walks freely between the forest and Hyrule Field;
+   - **the cutscenes:** of Kokiri Forest's 43 scenes only the opening has the "no skip" setting, and
+     `--fix skippable_opening` removes it: nothing more to build (D48);
+   - **every spot:** one build with an item on each of the 112 item checks of the map, each read back. Not
+     every spot is played: each check kind of the forest passed in game in earlier parts.
 5. **Lost Woods, the map spots:** check IDs, regions and rules for the 22 spots, the every-spot script, an
    in-game round. A boulder is a kind the builder does not place an item in yet.
 6. **Lost Woods, the five event checks** (the Skull Kid, the ocarina memory game, the target practice, the Deku

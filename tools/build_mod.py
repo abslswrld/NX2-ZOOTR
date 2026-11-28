@@ -163,6 +163,15 @@ Game fixes (--fix NAME, see FIXES and FILE_FIXES):
     magic_is_separate        magic items (Lens of Truth, Din's Fire, Farore's Wind, Nayru's Love, magic arrows)
                              no longer give the magic meter; only the Great Fairy's blessings do
                              (Item_FairyBless_MP: magic, Item_FairyBless_MPDouble: double magic)
+    open_forest              the Kokiri Forest exit setting "open" (decision 14; decision 53: the exit and
+                             Mido): a new file starts with the two Kokiri who block the way already stepped
+                             aside: the one at the bridge to Hyrule Field (his wall and his blocking end
+                             with KokiriForest_Npc_Kokiri_007_Child_Blocker_00 false, and his schedule goes
+                             by that flag) and Mido on the way to the Deku Tree (his wall and blocking area
+                             end with KokiriForest_Npc_Kokiri_Mido_Child_Blocker false; his schedule after
+                             he let Link pass, its talk only, becomes his default). Without it the forest
+                             is the game's
+                             "closed": the bridge opens after the Deku Tree, Mido for the sword and shield
     skippable_opening        the opening cutscene (Dm_Kokiri_0000) can be skipped like every other cutscene:
                              removes its "DisableSkip" setting (only the opening, the title screen and the
                              staff credits have it). A new file then also starts with Kokiri Forest marked
@@ -3969,6 +3978,57 @@ def circle_middle(data):
     return new
 
 
+# The Kokiri Forest exit setting "open" (--fix open_forest; decision 14, decision 53: the exit and Mido).
+# Found in the game's files (2026-11-28):
+# - The bridge to Hyrule Field: an invisible wall (FldObj_AirWall_Player_GenerateNavMesh, KokiriForest_Child_Dynamic)
+#   is there while KokiriForest_Npc_Kokiri_007_Child_Blocker_00 holds (a saved Bool, true on a new file). The
+#   Kokiri there (Npc_Kokiri_007_Child) sets it false when Link talks to him after the Deku Tree (his flow,
+#   EventTriggerSetGameDataBool, then EventNpcBlockerEndBlockerAI), his area of blocking reactions
+#   (Logic/KokiriForest_Child_Level_All_02_d26e) is deleted by it, and his schedule has a part for it being
+#   false (IsReverseCondition): where he stands once he stepped aside.
+# - Mido on the way to the Deku Tree: a wall the same way, by KokiriForest_Npc_Kokiri_Mido_Child_Blocker (true on
+#   a new file); he sets it false when Link shows him the Kokiri Sword and the Deku Shield, and his area of
+#   blocking reactions (Logic/KokiriForest_Child_Level_All_02_35ae) is deleted by it. Where he stands goes by
+#   the quest step he moves on at the same time (Meet_DekuTree_IsAfter_Step02_Exp), not by the flag: that part
+#   of his schedule becomes his default, as the rock circle's Kokiri's (circle_kokiri).
+# So the setting is the two flags false on a new file (the start state, tools/start_state.py) and Mido's
+# schedule. That part of his schedule has two event entries, a talk (OnPlayerTalk) and a line when Link comes
+# near (OnNearPlayer); his default has one, and a list that grows needs a size rule nobody measured for this
+# type (tools/sizes.py): the default gets the talk only, so its list keeps its length.
+MIDO_TALK_TYPE = 'game__aischedule__OnPlayerTalk'
+OPEN_FOREST_FLAGS = (('KokiriForest_Npc_Kokiri_007_Child_Blocker_00', 'false'),
+                     ('KokiriForest_Npc_Kokiri_Mido_Child_Blocker', 'false'))
+MIDO_SCHEDULE = 'Component/AIScheduleParam/Npc_Kokiri_Mido_Child.game__component__AIScheduleParam.bgyml'
+MIDO_AFTER_FLAG = 'Meet_DekuTree_IsAfter_Step02_Exp'
+MIDO_BLOCKING_POSE = 'Act_Arrogant'                 # in his default schedule: where he stands in the way
+
+
+def mido_moved_aside(data):
+    """Mido's schedule after he let Link pass (MIDO_AFTER_FLAG) becomes his default one"""
+    doc = byml.loads(data)
+    hits = [c for c in doc.root['ConditionalSchedule'] if c.get('ConditionFlag') == MIDO_AFTER_FLAG]
+    if len(hits) != 1 or MIDO_BLOCKING_POSE not in repr(doc.root['DefaultSchedule']):
+        raise SystemExit('%s: schedule not as expected' % MIDO_SCHEDULE)
+    after = {k: v for k, v in hits[0].items() if k != 'ConditionFlag'}
+    if sorted(after) != sorted(doc.root['DefaultSchedule']):
+        raise SystemExit('%s: the schedules have different keys' % MIDO_SCHEDULE)
+    talks = [e for e in after['EventEntry'] if e.get('$type') == MIDO_TALK_TYPE]
+    if len(talks) != 1 or len(doc.root['DefaultSchedule']['EventEntry']) != 1 \
+            or len(after['ActionSchedule']) != len(doc.root['DefaultSchedule']['ActionSchedule']):
+        raise SystemExit('%s: the lists of the schedules are not as expected' % MIDO_SCHEDULE)
+    after['EventEntry'] = type(after['EventEntry'])(talks)
+    doc.root['DefaultSchedule'] = after
+    new = byml.dumps(doc)
+    want = byml.loads(data).root
+    want['DefaultSchedule'] = {k: v for k, v in want['ConditionalSchedule'][doc.root['ConditionalSchedule'].index(
+        hits[0])].items() if k != 'ConditionFlag'}
+    want['DefaultSchedule']['EventEntry'] = [e for e in want['DefaultSchedule']['EventEntry']
+                                             if e.get('$type') == MIDO_TALK_TYPE]
+    if byml.loads(new).root != want:
+        raise SystemExit('read-back: %s differs from what was intended' % MIDO_SCHEDULE)
+    return new
+
+
 def circle_kokiri(data):
     """the Kokiri's schedule after the Kokiri Emerald becomes his default one"""
     doc = byml.loads(data)
@@ -4633,7 +4693,7 @@ def main(argv):
     ap.add_argument('--fix', action='append', default=[],
                     choices=sorted(set(FIXES) | set(FILE_FIXES) | set(TABLE_FIXES)
                                    | {'kokiri_shop_full_stock', 'kokiri_circle_after_dungeons',
-                                      'forest_temple_bow_room_door'}),
+                                      'forest_temple_bow_room_door', 'open_forest'}),
                     help='a game fix (see FIXES, FILE_FIXES, TABLE_FIXES)')
     ap.add_argument('--gossip', action='append', default=[], metavar='STONE=TEXT',
                     help='what a gossip stone says (STONE: its check ID or its name in the map; in TEXT \\n is a '
@@ -4665,6 +4725,12 @@ def main(argv):
     if 'skippable_opening' in a.fix and not any(name == OPENING_VISITED for name, _ in start_flags):
         # the map of Kokiri Forest is open from the start (the user, 2026-11-24): see OPENING_VISITED
         start_flags.append((OPENING_VISITED, 'true'))
+    if 'open_forest' in a.fix:
+        # the Kokiri Forest exit "open" (decision 53: the exit and Mido): see OPEN_FOREST_FLAGS
+        for name, value in OPEN_FOREST_FLAGS:
+            if any(n == name for n, _ in start_flags):
+                ap.error('--start-flag %s: set by --fix open_forest' % name)
+            start_flags.append((name, value))
     if a.hint and not a.assign:
         ap.error('--hint: nothing is placed to hint at (give CHECK_ID=Item assignments)')
     assignments = [tuple(x.split('=', 1)) for x in a.assign]
@@ -4919,6 +4985,13 @@ def main(argv):
             shop_greeting_edit(ef.flowchart)
             out.write(SHOP_FLOW, src, old, flow_write_checked(ef))
             print('fix %-28s %s: greeting always as after the Deku Tree' % (name, SHOP_FLOW))
+            continue
+        if name == 'open_forest':
+            src, old = out.read(MIDO_SCHEDULE)
+            out.write(MIDO_SCHEDULE, src, old, mido_moved_aside(old))
+            print('fix %-28s %s: schedule after he let Link pass (%s) is the default' % (name, MIDO_SCHEDULE,
+                                                                                         MIDO_AFTER_FLAG))
+            print('fix %-28s a new file starts with %s' % (name, ', '.join('%s=%s' % x for x in OPEN_FOREST_FLAGS)))
             continue
         if name == 'kokiri_circle_after_dungeons':
             src, old = out.read(CIRCLE_LOGIC)
