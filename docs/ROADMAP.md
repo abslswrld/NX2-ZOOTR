@@ -459,6 +459,20 @@ sets, gives or warps is still there.
    who stops Link at the shop and the training Kokiri's four lessons played from the start, with what each
    sets. In game: a new file starts in Kokiri Forest with nothing stopping Link. Unknowns settled here: where
    the screen fades in from when no scene runs, and where Link stands when the wake-up scene is cut.
+   **Built 2026-11-29, to test in game** (`--fix skip_cutscenes`, `tools/cutscene_skip.py`,
+   `tests/cutscene_skip_check.py`). Found in the game's files on the way:
+   - `Dm_Kokiri_0045` is not Link waking up: it is his walk out of the house, started by the house door
+     (`Obj_Kokiri_Door_A_01` names it as its opening event). The house's logic swaps that door for a plain
+     one once `Dm_Kokiri_0050` is played or the door flag holds, so a new file starts with both scenes played
+     and the door flag (no condensed copy needed); the flag that starts Saria's speech balloon is left false;
+   - the opening movie's flow asks "is the map loaded?" with a case for "loaded" only: it gets a "not yet"
+     case that waits a frame and asks again (the game's own loop in `Dm_Kokiri_0045`);
+   - the Deku Tree scene's flow goes on to its "not skipped" side, which has the fade-in; the camera move, the
+     terrain pin and the 75 frames' wait in front of the scene are left out;
+   - a basic controls guide by the house (`KokiriForest_Tutorial_BasicGuide`), set from the start;
+   - the training Kokiri's lessons start only after Link talks to him (his "ready" flags are false on a new
+     file and not saved), so they are not changed;
+   - the start state can now set `HavePlayedEvent.<event>`, a field of a struct like `IsVisitLocation`.
 6. **Item scenes, starting with Saria's gift:** on the bridge the screen fades out, Saria's goodbye
    (`Dm_Kokiri_0150`) is marked played, the screen fades in where Link holds up the check's item (the game's
    own `Dm_SY_GetInEvent`), and Link goes on to Hyrule Field; `LW_SARIA_GIFT` moves to that get. The item

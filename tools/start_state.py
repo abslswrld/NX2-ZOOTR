@@ -55,7 +55,10 @@ What is accepted, and why:
 - and so can a place's "visited" mark, `IsVisitLocation.<place>` (2026-11-24, to test in game): the game sets
   it when it shows a place's title, in the place's first cutscene (`UISystemActor.EventTriggerOpenLocationUI`:
   Dm_Kokiri_0045 for Kokiri Forest, Dm_ForestTemple_0000 for the Forest Temple) or from the place's
-  LocationArea. The Map page's states are named WorldMap, DungeonMap, FieldMap and UnopenMap ("???").
+  LocationArea. The Map page's states are named WorldMap, DungeonMap, FieldMap and UnopenMap ("???");
+- and so can an event's "played" mark, `HavePlayedEvent.<event>` (2026-11-29, decision 54, to test in game): a
+  Bool field per event (3,647), saved in the save slot. A map starts many events only while they are not
+  played, so a new file that starts with one played never sees it (tools/cutscene_skip.py).
 
 Used by tools/build_mod.py (--start, --start-flag); tests/start_state_check.py reads it all back.
 """
@@ -78,7 +81,7 @@ SETTERS = {'Bool': ('SeqOneShotSetNonStructGameDataBool', 'bool'),
 # fields of these structs can be set too (the dungeons' records), the way the module sets PlayerStatus:
 # flag type -> (the setter that takes a struct, parameter type of its Value)
 MEMBER_PREFIX = 'DungeonInfo.'
-MEMBER_PREFIXES = (MEMBER_PREFIX, 'IsVisitLocation.')
+MEMBER_PREFIXES = (MEMBER_PREFIX, 'IsVisitLocation.', 'HavePlayedEvent.')
 MEMBER_SETTERS = {'Bool': ('SeqOneShotSetGameDataBool', 'bool'), 'Int': (N_STATUS, 'int')}
 MEMBER = 'Member'                                              # kind of such a flag: 'MemberBool', 'MemberInt'
 STATUS = 'PlayerStatus'                                        # the struct the module's own setters write to
@@ -252,8 +255,8 @@ def check_flags(flags, game_data):
                         int(m['Hash']) == name_hash(field) and int(m['Value']) == name_hash(name)
                         for m in parent[1]['DefaultValue']):
                 raise SystemExit('--start-flag %s: it is a field of a struct, which the plain setters do not take '
-                                 '(for an item use --start; only the fields of %s<dungeon> and %s<place> can '
-                                 'be set)' % ((name,) + MEMBER_PREFIXES))
+                                 '(for an item use --start; only the fields of %s<dungeon>, %s<place> and '
+                                 '%s<event> can be set)' % ((name,) + MEMBER_PREFIXES))
             member = True
         if int(e['SaveFileIndex']) != SLOT_SAVE:
             raise SystemExit('--start-flag %s: it is not saved in the save slot (%s; its save file index is '
