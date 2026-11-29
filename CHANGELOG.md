@@ -4,7 +4,16 @@ Newest first. Dates are when the work was done.
 
 ## 2026-11-29
 
-### Phase 2, part 5: a new file loads straight into play (to test in game)
+### Phase 2, part 5 passed in game: a new file loads straight into play
+- Straight to Link in his house, no movie, no Deku Tree scene, no long black screen, Navi next to him: good.
+- Outside, Saria does not stop Link and no controls guide comes up: good.
+- No Kokiri stops Link in front of the shop: good.
+- Nothing else stops Link without a button press.
+- Link's door is already open when the file loads, not opened like a normal door. That is the game's own
+  state after the walk-out scene: the house's logic puts the fixed model `Obj_Kokiri_Door_A_04` (no door
+  logic) in place of the working door `Obj_Kokiri_Door_A_01` once `Dm_Kokiri_0050` is played.
+
+### Phase 2, part 5: a new file loads straight into play
 Branch `claude/new-file-straight-in`. Test build and checklist: `out\TEST_CHECKLIST.md`. Decision 54's first
 part: `--fix skip_cutscenes` (`tools/cutscene_skip.py`).
 - **The opening (`Event/EventFlow/OpeningEvent`).** The opening movie (`Dm_Kokiri_0000`) and the Deku Tree

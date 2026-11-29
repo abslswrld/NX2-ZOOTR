@@ -459,8 +459,12 @@ sets, gives or warps is still there.
    who stops Link at the shop and the training Kokiri's four lessons played from the start, with what each
    sets. In game: a new file starts in Kokiri Forest with nothing stopping Link. Unknowns settled here: where
    the screen fades in from when no scene runs, and where Link stands when the wake-up scene is cut.
-   **Built 2026-11-29, to test in game** (`--fix skip_cutscenes`, `tools/cutscene_skip.py`,
-   `tests/cutscene_skip_check.py`). Found in the game's files on the way:
+   **Passed in game 2026-11-29** (`--fix skip_cutscenes`, `tools/cutscene_skip.py`,
+   `tests/cutscene_skip_check.py`): a new file goes straight to Link in his house with Navi beside him, no
+   long black screen; Saria, the controls guide and the shop Kokiri don't stop him; nothing else stops him.
+   Link's door is already open when the file loads: that is the game's own door after the walk-out (the
+   house's logic shows the fixed model `Obj_Kokiri_Door_A_04`, which has no door logic, in place of the
+   working door). Found in the game's files on the way:
    - `Dm_Kokiri_0045` is not Link waking up: it is his walk out of the house, started by the house door
      (`Obj_Kokiri_Door_A_01` names it as its opening event). The house's logic swaps that door for a plain
      one once `Dm_Kokiri_0050` is played or the door flag holds, so a new file starts with both scenes played
