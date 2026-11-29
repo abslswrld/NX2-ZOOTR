@@ -21,7 +21,8 @@ What it checks (tools/cutscene_skip.py):
     again;
   - a new file starts with every flag of cutscene_skip.START_FLAGS, and not the flag that starts Saria's speech
     balloon;
-  - nothing else is written; a --start-flag that clashes with the fix is refused.
+  - nothing else is written (but part 6's files, read back by tests/item_scenes_check.py); a --start-flag that
+    clashes with the fix is refused.
 
 Only reads the game; builds go to a temporary folder that is removed again.
 """
@@ -200,7 +201,10 @@ def main(romfs):
                          for dp, _, fn in os.walk(folder) for f in fn)
         good &= check('  nothing else is written (%s)' % ', '.join(written),
                       sorted(x[:-3] if x.endswith('.zs') else x for x in written)
-                      == sorted([cs.OPENING_FLOW, START, build_mod.RESTBL_PATH.replace(os.sep, '/')[:-3]]), written)
+                      == sorted([cs.OPENING_FLOW, START, build_mod.RESTBL_PATH.replace(os.sep, '/')[:-3],
+                                 # part 6 (tests/item_scenes_check.py): Saria's gift, the tutorial screens
+                                 cs.BRIDGE_FLOW, build_mod.EVENT_INFO, cs.GUIDE_FLOW] + list(cs.GUIDE_CALLS)),
+                      written)
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             try:
                 build_mod.main(['--romfs', romfs, '--out', tmp, '--name', 'clash', '--fix', 'skip_cutscenes',

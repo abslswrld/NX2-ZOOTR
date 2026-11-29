@@ -4,6 +4,32 @@ Newest first. Dates are when the work was done.
 
 ## 2026-11-29
 
+### Phase 2, part 6: item scenes, starting with Saria's gift; the item tutorial screens (to test in game)
+Branch `claude/item-scenes`. Test build and checklist: `out\TEST_CHECKLIST.md`. Part of `--fix skip_cutscenes`
+(`tools/cutscene_skip.py`).
+- **Saria's gift on the bridge (`Event/EventFlow/Goto_HyruleCastle`, entry `KokiriForest_ArriveLostWood`).**
+  Saria's goodbye (`Dm_Kokiri_0150`) and her handing over the ocarina (`Dm_Kokiri_0155`) are marked played
+  instead of played. After the goodbye's mark the flow goes straight on (the screen is already black from the
+  bridge's own fade-out). In the hand-over's place: a fade-in, Link holds up the item
+  (`Dm_SY_GetInEvent<GetInEvent>`, a new event named `NX2_SariaGift`), a fade-out, then Hyrule Field as before.
+- **`LW_SARIA_GIFT`** is that call when the fix is on: the builder's gift code places the check's item there
+  (families, the seed bag with the slingshot, an ocarina with the get window). Not placed, it gives the Fairy
+  Ocarina with the get window, as before.
+- **`RSDB/GameAnalyzedEventInfo`**: the bridge event's row names the flow files the gift may run (it named
+  none; an event only runs the flow files its row names).
+- **The item tutorial screens** (`Event/EventFlow/ActionGuide`): in the entries every get calls
+  (`ActionGuide`, `ActionGuideForShop`) the screens and the waits in front of them are left out. The
+  "needs opening" flags are still cleared and the menu tab is still set. The three gets that open a screen
+  themselves no longer do:
+  - the Goron Bracelet (`Dm_SY_GetInEvent<GetInEvent_Goron>`);
+  - a dungeon map in a chest (`Dm_SY_Treasurebox`);
+  - the ocarina guide and free ocarina playing when Link first comes into Hyrule Field
+    (`Dm_SY_BancChangeArrive`).
+- **Not changed:** screens that come from a talk, a sign or Navi, and the one when Link first plays the
+  ocarina.
+- `tests/item_scenes_check.py` (in `run_tests.bat`). `tests/cutscene_skip_check.py` now expects part 6's files
+  too.
+
 ### Phase 2, part 5 passed in game: a new file loads straight into play
 - Straight to Link in his house, no movie, no Deku Tree scene, no long black screen, Navi next to him: good.
 - Outside, Saria does not stop Link and no controls guide comes up: good.

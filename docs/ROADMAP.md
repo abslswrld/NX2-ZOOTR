@@ -482,6 +482,21 @@ sets, gives or warps is still there.
    own `Dm_SY_GetInEvent`), and Link goes on to Hyrule Field; `LW_SARIA_GIFT` moves to that get. The item
    tutorial screens after a get (`ActionGuide`) are cut, for every item. In game: the bridge, and a few gets
    of items that had a tutorial screen.
+   **Built 2026-11-29, to test in game** (`--fix skip_cutscenes`, `tools/cutscene_skip.py`,
+   `tests/item_scenes_check.py`). Found in the game's files on the way:
+   - the bridge (`Goto_HyruleCastle<KokiriForest_ArriveLostWood>`) is already black when the goodbye would
+     start (its own fade-out); after the goodbye's mark the flow goes straight on, and in the hand-over's
+     place: its mark, a fade-in, `Dm_SY_GetInEvent<GetInEvent>` as the event `NX2_SariaGift`, a fade-out,
+     Hyrule Field as before. `LW_SARIA_GIFT` is then a gift like the others (families, the bag with the
+     slingshot, an ocarina with the get window); not placed, it gives the Fairy Ocarina with the get window;
+   - an event only runs the flow files its row in `GameAnalyzedEventInfo` names: the bridge's row named none,
+     it now names the five a gift runs (`ActionGuide`, `Dm_SY_Get`, `Dm_SY_GetInEvent`, `GetPouchContent`,
+     `NaviEventCommon`);
+   - every get calls `ActionGuide<ActionGuide>` (shops `<ActionGuideForShop>`): it only opens the screens and
+     clears their "needs opening" flags, so the screens are left out there and the flags still cleared. Three
+     gets open a screen themselves (the Goron Bracelet, a dungeon map in a chest, the ocarina guide when Link
+     first comes into Hyrule Field, which also started free ocarina playing): those calls are left out too.
+     Screens from talks, signs and Navi are not changed.
 7. **Kokiri Forest's other story scenes, and Navi:** the rest of the forest's story scenes from the cutscene
    list, talk-only ones with no text where it can be done (the Deku Tree's speech; Mido after the Deku Tree
    keeps only his wall flag and the rest of what he sets); Navi's balloon notes that stop Link, found from
