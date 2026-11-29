@@ -2,7 +2,63 @@
 
 Newest first. Dates are when the work was done.
 
+## 2026-11-29
+
+### Phase 2, part 5 passed in game: a new file loads straight into play
+- Straight to Link in his house, no movie, no Deku Tree scene, no long black screen, Navi next to him: good.
+- Outside, Saria does not stop Link and no controls guide comes up: good.
+- No Kokiri stops Link in front of the shop: good.
+- Nothing else stops Link without a button press.
+- Link's door is already open when the file loads, not opened like a normal door. That is the game's own
+  state after the walk-out scene: the house's logic puts the fixed model `Obj_Kokiri_Door_A_04` (no door
+  logic) in place of the working door `Obj_Kokiri_Door_A_01` once `Dm_Kokiri_0050` is played.
+
+### Phase 2, part 5: a new file loads straight into play
+Branch `claude/new-file-straight-in`. Test build and checklist: `out\TEST_CHECKLIST.md`. Decision 54's first
+part: `--fix skip_cutscenes` (`tools/cutscene_skip.py`).
+- **The opening (`Event/EventFlow/OpeningEvent`).** The opening movie (`Dm_Kokiri_0000`) and the Deku Tree
+  sending Navi (`Dm_Kokiri_0030`) are no longer played: each "play" step (`EventSystemActor.EventTransition`)
+  is the game's own "this event has been played" step instead (`GameDataActor.EventTriggerSetGameDataBool
+  HavePlayedEvent.<scene> = true`, copied from the step the game's flows set their flags with). Every other
+  step still runs: the time 06:00, the quest step `Meet_DekuTree` Step01, Navi put by Link, the music, the
+  autosave.
+  - After the movie the flow asks "is the map loaded?" and had a case for "loaded" only: it now has a "not
+    yet" case that waits one frame and asks again (the game's own loop in `Dm_Kokiri_0045`).
+  - In front of the Deku Tree's scene, the terrain pin, the camera move and the 75 frames' wait were only for
+    the scene: left out. After it the flow goes to its "not skipped" side, which fades the game in (the
+    "skipped" side has no fade-in).
+- **A new file starts with these already done** (the start state):
+  - Link's walk out of his house (`Dm_Kokiri_0045`, started by the house door) and Saria's wave
+    (`Dm_Kokiri_0050`) played, with the door flag (`KokiriForest_LinkHouseDoor_Open`) and the forest's title
+    mark (`IsVisitLocation.KokiriForest`): the house's logic then has the plain door instead of the scene's.
+    The flag that starts Saria's speech balloon afterwards (`Dm_Kokiri_0050_After_Near_End`) is left false;
+  - Saria stopping Link outside (`Dm_Kokiri_0060`) played;
+  - the basic controls guide by the house: `KokiriForest_Tutorial_BasicGuide`;
+  - the Kokiri in front of the shop (`KokiriForest_Kokiri_011_StopInFrontOfShop_00`) played, with the two
+    flags it sets.
+- **The start state** (`tools/start_state.py`) can set an event's played mark, `HavePlayedEvent.<event>` (a
+  field of a struct, as `IsVisitLocation.<place>`).
+- **Not changed, found here:** the training Kokiri's lessons start only after Link talks to him (each needs a
+  "ready" flag that is false on a new file, not saved, and set only by his talk's lectures).
+- `tests/cutscene_skip_check.py` (in `run_tests.bat`).
+
 ## 2026-11-28
+
+### Cutscenes skipped automatically: decided and planned (decision 54)
+The user asked for cutscenes skipped "like they are in normal randomizers", item scenes that fade to the item
+get, useless text gone, and a new file that loads straight into play. Research only, nothing built:
+`docs/RESEARCH_cutscene_autoskip.md`, read from the game's files.
+- **Found:** all 108 timeline and movie story scenes are started by one step in a lead-in flow, and a timeline
+  cannot set flags or give items, so marking the scene played there (`HavePlayedEvent.<scene>`, which the
+  game's own flows set in 26 places) keeps everything it does; the 210 flowchart scenes can be condensed to
+  their branches and the steps that change the game; the game's own item hold-up (`Dm_SY_GetInEvent`) can
+  stand in for an item scene; the talks a map starts when Link walks in run only while not played, so a new
+  file can start with them played.
+- **The user's answers:** always on (not a setting); the walk-in talks, the item tutorial screens and Navi's
+  balloon notes are all useless; talk-only story scenes skipped when possible; cutscenes before the Lost Woods.
+- **Recorded:** decision 54 replaces decision 48, decision 15 is no longer a setting, and phase 2 has four
+  new parts (5-8: the new file, item scenes, Kokiri Forest's other scenes and Navi, the Forest Temple's
+  scenes); the Lost Woods is part 9 now.
 
 ### Phase 2, part 4 passed in game
 One new file with `--fix open_forest`, no sword, no shield; all five steps good:

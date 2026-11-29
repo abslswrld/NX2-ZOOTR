@@ -172,6 +172,13 @@ Game fixes (--fix NAME, see FIXES and FILE_FIXES):
                              he let Link pass, its talk only, becomes his default). Without it the forest
                              is the game's
                              "closed": the bridge opens after the Deku Tree, Mido for the sword and shield
+    skip_cutscenes           cutscenes and useless text skipped automatically (decision 54, always on; built
+                             part by part, tools/cutscene_skip.py). So far (phase 2, part 5) a new file loads
+                             straight into play: the opening movie and the Deku Tree sending Navi are marked
+                             played instead of played (their steps kept: time 06:00, the quest step, the
+                             autosave), and a new file starts with Link's walk out of his house, Saria's wave
+                             and her stop outside, the basic controls guide and the Kokiri in front of the
+                             shop already played, with what they set
     skippable_opening        the opening cutscene (Dm_Kokiri_0000) can be skipped like every other cutscene:
                              removes its "DisableSkip" setting (only the opening, the title screen and the
                              staff credits have it). A new file then also starts with Kokiri Forest marked
@@ -193,6 +200,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
+import cutscene_skip  # noqa: E402
 import dungeon_items  # noqa: E402
 import dungeon_keys  # noqa: E402
 import ground_items  # noqa: E402
@@ -4693,7 +4701,7 @@ def main(argv):
     ap.add_argument('--fix', action='append', default=[],
                     choices=sorted(set(FIXES) | set(FILE_FIXES) | set(TABLE_FIXES)
                                    | {'kokiri_shop_full_stock', 'kokiri_circle_after_dungeons',
-                                      'forest_temple_bow_room_door', 'open_forest'}),
+                                      'forest_temple_bow_room_door', 'open_forest', 'skip_cutscenes'}),
                     help='a game fix (see FIXES, FILE_FIXES, TABLE_FIXES)')
     ap.add_argument('--gossip', action='append', default=[], metavar='STONE=TEXT',
                     help='what a gossip stone says (STONE: its check ID or its name in the map; in TEXT \\n is a '
@@ -4731,6 +4739,15 @@ def main(argv):
             if any(n == name for n, _ in start_flags):
                 ap.error('--start-flag %s: set by --fix open_forest' % name)
             start_flags.append((name, value))
+    if 'skip_cutscenes' in a.fix:
+        # the events a map would start on a new file, already played, and what they set (decision 54): see
+        # cutscene_skip.START_FLAGS. The map's mark is shared with skippable_opening (OPENING_VISITED)
+        for name, value in cutscene_skip.START_FLAGS:
+            given_as = [v for n, v in start_flags if n == name]
+            if given_as and (name != OPENING_VISITED or given_as != [value]):
+                ap.error('--start-flag %s: set by --fix skip_cutscenes' % name)
+            if not given_as:
+                start_flags.append((name, value))
     if a.hint and not a.assign:
         ap.error('--hint: nothing is placed to hint at (give CHECK_ID=Item assignments)')
     assignments = [tuple(x.split('=', 1)) for x in a.assign]
@@ -4992,6 +5009,17 @@ def main(argv):
             print('fix %-28s %s: schedule after he let Link pass (%s) is the default' % (name, MIDO_SCHEDULE,
                                                                                          MIDO_AFTER_FLAG))
             print('fix %-28s a new file starts with %s' % (name, ', '.join('%s=%s' % x for x in OPEN_FOREST_FLAGS)))
+            continue
+        if name == 'skip_cutscenes':
+            src, old = out.read(cutscene_skip.OPENING_FLOW)
+            ef = evfl.loads(old)
+            said = cutscene_skip.opening_edit(ef.flowchart, key_set_template(evfl.loads(
+                out.read(KEY_SET_FLOW)[1]).flowchart))
+            out.write(cutscene_skip.OPENING_FLOW, src, old, flow_write_checked(ef))
+            for line in said:
+                print('fix %-28s %s' % (name, line))
+            print('fix %-28s a new file starts with %s' % (name, ', '.join(
+                '%s=%s' % x for x in cutscene_skip.START_FLAGS)))
             continue
         if name == 'kokiri_circle_after_dungeons':
             src, old = out.read(CIRCLE_LOGIC)
