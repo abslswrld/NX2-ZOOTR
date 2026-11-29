@@ -32,6 +32,8 @@ The roadmap built on it is `docs/ROADMAP.md` (approved 2026-11-23).
     and Ocarina / open); Zora's Fountain (closed / open for adult / open for both); Kakariko gate (needs Zelda's
     Letter / open); Gerudo Fortress (four carpenters / one / open); starting age (child / adult / random).
 15. **Cutscenes:** skippable / shortened or removed. Playing them in full is not offered.
+    **Changed by decision 54 (2026-11-28):** not a setting. Cutscenes and useless text are skipped
+    automatically, always.
 16. **Gossip hints:** Mask of Truth needed or not; exact or vague; Way of the Hero; Temple of Time altar hints for
     the Stones and Medallions.
 17. **Equipment shuffles:** Kokiri Sword, Master Sword, the Ocarinas, Gerudo Membership Card, Deku Shield, Hylian
@@ -162,6 +164,7 @@ The roadmap built on it is `docs/ROADMAP.md` (approved 2026-11-23).
     automatic shortening, no removing. An area's cutscene work is to see from the cutscene list that each of
     its scenes can be skipped, and to open up one that cannot (only the opening, the title screen and the
     staff credits have the "no skip" setting; the opening is opened by `--fix skippable_opening`).
+    **Replaced by decision 54 (2026-11-28).**
 49. **Phase 2 is worked in eight parts** (the user, 2026-11-26, to the breakdown: "Yes"): shop families as a
     trial, then the rest of them; Kokiri Forest closed out with its exit setting; the Lost Woods' map spots,
     then its five event checks; Sacred Grove; Inside the Deku Tree's spots, then its end. They are in the
@@ -190,13 +193,38 @@ The roadmap built on it is `docs/ROADMAP.md` (approved 2026-11-23).
     a new file starts with the Kokiri at the bridge to Hyrule Field and Mido on the way to the Deku Tree both
     already stepped aside (`--fix open_forest`). "Closed" is the game's own: the bridge opens after the Deku
     Tree, Mido for the Kokiri Sword and the Deku Shield. The logic's `open_forest` already meant both.
+54. **Cutscenes and useless text are skipped automatically, always on** (the user, 2026-11-28: cutscenes
+    "automatically skipped like they are in normal randomizers, without having to manually do it"; "ideally
+    the player should load in and not be stopped"; then, to the questions: "Always on"; the texts listed are
+    "all of those are uselss"; "story scenes that are only talk should be skipped when possible"; "Cutscenes
+    first"). Replaces decision 48; decision 15 is no longer a setting. From the research
+    (`docs/RESEARCH_cutscene_autoskip.md`, read from the game's files, nothing built):
+    - **Story cutscenes do not play; what they set and give is kept.** A timeline or movie scene is marked
+      played (`HavePlayedEvent.<scene>`) where its lead-in flow would start it; a flowchart scene is condensed
+      to its branches and the steps that change the game (flags, quest steps, items, warps, the change of map,
+      autosave, time of day). A scene that is only talk (the Deku Tree's speech, Mido after the Deku Tree)
+      keeps no text when it can be done without.
+    - **A scene that gives an item:** the screen fades out at the trigger, the scene is skipped, and it fades
+      back in where Link gets the item (the game's own hold-up, `Dm_SY_GetInEvent`, with the check's item).
+      First: Saria's gift on the bridge.
+    - **Useless text is skipped:** the talks a map starts when Link walks in (the Kokiri who stops Link at the
+      shop, Saria at Link's house, the training Kokiri's lessons), the item tutorial screens after a get, and
+      Navi's balloon notes. What one of them sets is set from the start of a new file.
+    - **A new file loads straight into play** in Kokiri Forest: the opening movie, the Deku Tree sending Navi,
+      Link waking up and Saria stopping him do not play; the time of day, the quest step and the door flag they
+      set are kept.
+    - **Built before the Lost Woods** ("Cutscenes first"): four parts of phase 2 for the forest, the new file
+      and the Forest Temple, then each area's own scenes with that area. Phase 2 is thirteen parts.
+    - **Data only** (flow and start-state edits). A code patch that presses the game's skip is not used
+      unless the data way fails in game; then it comes back as a decision.
 
 ## Flagged as unknown (research before any promise)
 - Changing when the bridge appears, when the Light Arrow cutscene plays, and a "reward for a condition".
 - Starting as adult; Zora's Fountain open for child; moving Malon and Talon home.
 - Shortening each story cutscene (needs a list of every cutscene first: **the list is there since 2026-11-25,
   `docs/CUTSCENES.md`**). **Not needed since decision 48 (2026-11-26):** the game's own skip is enough. The
-  shortening was never tried.
+  shortening was never tried. **Needed again since decision 54 (2026-11-28):** every story cutscene is skipped
+  automatically; the way is researched (`docs/RESEARCH_cutscene_autoskip.md`), not yet tried in game.
 - Mask of Truth question in front of a stone's words.
 - Shop families (shelves that appear only while a flag holds).
 - Music: how the remake stores it, whether tracks can be added.

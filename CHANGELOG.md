@@ -4,6 +4,22 @@ Newest first. Dates are when the work was done.
 
 ## 2026-11-28
 
+### Cutscenes skipped automatically: decided and planned (decision 54)
+The user asked for cutscenes skipped "like they are in normal randomizers", item scenes that fade to the item
+get, useless text gone, and a new file that loads straight into play. Research only, nothing built:
+`docs/RESEARCH_cutscene_autoskip.md`, read from the game's files.
+- **Found:** all 108 timeline and movie story scenes are started by one step in a lead-in flow, and a timeline
+  cannot set flags or give items, so marking the scene played there (`HavePlayedEvent.<scene>`, which the
+  game's own flows set in 26 places) keeps everything it does; the 210 flowchart scenes can be condensed to
+  their branches and the steps that change the game; the game's own item hold-up (`Dm_SY_GetInEvent`) can
+  stand in for an item scene; the talks a map starts when Link walks in run only while not played, so a new
+  file can start with them played.
+- **The user's answers:** always on (not a setting); the walk-in talks, the item tutorial screens and Navi's
+  balloon notes are all useless; talk-only story scenes skipped when possible; cutscenes before the Lost Woods.
+- **Recorded:** decision 54 replaces decision 48, decision 15 is no longer a setting, and phase 2 has four
+  new parts (5-8: the new file, item scenes, Kokiri Forest's other scenes and Navi, the Forest Temple's
+  scenes); the Lost Woods is part 9 now.
+
 ### Phase 2, part 4 passed in game
 One new file with `--fix open_forest`, no sword, no shield; all five steps good:
 - Mido stands aside and Link walks past him. His line: "The Great Mido will never acknowledge you!" (his

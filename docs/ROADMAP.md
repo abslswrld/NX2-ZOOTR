@@ -67,7 +67,7 @@ Each area's settings and cutscenes are built with the area, so nothing is left o
 | Zora's Fountain: closed / adult / both (D14) | Zora's Domain and Fountain |
 | Gerudo Fortress: four / one / open (D14) | Gerudo Fortress |
 | Rainbow Bridge (D12); Ganon's Boss Key (D13); Light Arrow cutscene | Ganon's Castle (last) |
-| Cutscenes skippable (D15; D48: the game's own skip is enough, nothing is shortened or removed) | Each area its own scenes, from the cutscene list: every one must be skippable |
+| Cutscenes and useless text skipped automatically, always on (D54, replacing D48; D15 is no longer a setting) | The forest, the new file and the Forest Temple in phase 2, parts 5-8; then each area its own scenes, from the cutscene list |
 
 ## How a phase is worked: in parts (D38)
 - **One part = one test round:** one build, one short checklist, one sitting of in-game tests.
@@ -333,7 +333,8 @@ tests only what is new.
 - Inside the Deku Tree (39 spots, 18 of them bushes) with Gohma's heart and the reward.
 - **Milestone M2:** the forest region and the Deku Tree are done.
 
-Parts, in order (added 2026-11-26, the user: "Yes"; D49; nine since part 2 was added the same day, D50). Where the forest stood that day: Kokiri Forest 120
+Parts, in order (added 2026-11-26, the user: "Yes"; D49; nine since part 2 was added the same day, D50;
+thirteen since the four cutscene parts were added on 2026-11-28, D54). Where the forest stood that day: Kokiri Forest 120
 checks, all with IDs, no every-spot build script; Lost Woods 22 map spots (9 bushes, 5 scrubs, 3 Gold
 Skulltulas, 3 boulders, 1 chest, 1 gossip stone) and 5 event checks, none with an ID; Sacred Grove
 (`SacredForestMeadow`) 14 map spots (7 bushes, 4 gossip stones, 2 chests, 1 Gold Skulltula) and 2 event
@@ -446,17 +447,41 @@ checks, none with an ID; Inside the Deku Tree no data yet.
      `--fix skippable_opening` removes it: nothing more to build (D48);
    - **every spot:** one build with an item on each of the 112 item checks of the map, each read back. Not
      every spot is played: each check kind of the forest passed in game in earlier parts.
-5. **Lost Woods, the map spots:** check IDs, regions and rules for the 22 spots, the every-spot script, an
-   in-game round. A boulder is a kind the builder does not place an item in yet.
-6. **Lost Woods, the five event checks** (the Skull Kid, the ocarina memory game, the target practice, the Deku
+**Added 2026-11-28 (D54, the user: "Cutscenes first"):** cutscenes and useless text skipped automatically,
+always on, in four parts before the Lost Woods. The way is in `docs/RESEARCH_cutscene_autoskip.md`: a
+timeline or movie scene is marked played where its lead-in would start it; a flowchart scene is condensed to
+its branches and the steps that change the game. Each part's test script reads back that every step that
+sets, gives or warps is still there.
+5. **A new file loads straight into play:** the opening movie (`Dm_Kokiri_0000`) and the Deku Tree sending
+   Navi (`Dm_Kokiri_0030`) marked played, their steps kept (time 06:00, the quest step `Meet_DekuTree`,
+   autosave); Link waking up (`Dm_Kokiri_0045`/`Dm_Kokiri_0050`) condensed to its three flags (the house
+   door, the "Kokiri Forest" title, the scene's own); Saria at Link's house (`Dm_Kokiri_0060`), the Kokiri
+   who stops Link at the shop and the training Kokiri's four lessons played from the start, with what each
+   sets. In game: a new file starts in Kokiri Forest with nothing stopping Link. Unknowns settled here: where
+   the screen fades in from when no scene runs, and where Link stands when the wake-up scene is cut.
+6. **Item scenes, starting with Saria's gift:** on the bridge the screen fades out, Saria's goodbye
+   (`Dm_Kokiri_0150`) is marked played, the screen fades in where Link holds up the check's item (the game's
+   own `Dm_SY_GetInEvent`), and Link goes on to Hyrule Field; `LW_SARIA_GIFT` moves to that get. The item
+   tutorial screens after a get (`ActionGuide`) are cut, for every item. In game: the bridge, and a few gets
+   of items that had a tutorial screen.
+7. **Kokiri Forest's other story scenes, and Navi:** the rest of the forest's story scenes from the cutscene
+   list, talk-only ones with no text where it can be done (the Deku Tree's speech; Mido after the Deku Tree
+   keeps only his wall flag and the rest of what he sets); Navi's balloon notes that stop Link, found from
+   the maps, played from the start.
+8. **The Forest Temple's story scenes:** its 18 story cutscenes from the cutscene list skipped the same way;
+   Saria giving the reward gets part 6's item fade. In game: the debug menu's warp.
+9. **Lost Woods, the map spots:** check IDs, regions and rules for the 22 spots, the every-spot script, an
+   in-game round. A boulder is a kind the builder does not place an item in yet. Its own story scenes skipped
+   (D54).
+10. **Lost Woods, the five event checks** (the Skull Kid, the ocarina memory game, the target practice, the Deku
    Theater twice): each one's hand-over found in the game's flows, then in game. The target practice gives a
-   seed bag upgrade (the family rule). May be played in one round with part 5.
-7. **Sacred Grove:** check IDs, regions and rules for the 14 spots, Saria's song and Sheik's song, the
-   every-spot script, an in-game round.
-8. **Inside the Deku Tree, the spots:** check IDs, regions and rules for the 39 spots, the every-spot script,
+   seed bag upgrade (the family rule). May be played in one round with part 9.
+11. **Sacred Grove:** check IDs, regions and rules for the 14 spots, Saria's song and Sheik's song, the
+   every-spot script, an in-game round; its scenes skipped (D54).
+12. **Inside the Deku Tree, the spots:** check IDs, regions and rules for the 39 spots, the every-spot script,
    an in-game round (the debug menu's warp).
-9. **Inside the Deku Tree, the end:** Gohma's heart, the Kokiri Emerald as the reward, the map and compass
-   settings in a second dungeon, and the check that its cutscenes can be skipped (D48).
+13. **Inside the Deku Tree, the end:** Gohma's heart, the Kokiri Emerald as the reward, the map and compass
+   settings in a second dungeon, and its cutscenes skipped (D54).
 
 ### Phase 3: The child-era world, in game order
 Each overworld area is done for both ages when first reached.
@@ -558,7 +583,7 @@ models; barren and "always" hints; trade quest items.
 | Starting state: setting flags as well as items on a new file | **Answered 2026-11-23: both**, read from the game's files and confirmed in game (part 1's test). The game's own new-file list (`Sequence/SetPouchAndStatusForGameStart`) takes one more item push per item and one more setter per flag (Bool, Int, String64). Built 2026-11-25 (part 10, to test in game): hearts and rupees (`--start-hearts`, `--start-rupees`), items kept under another inventory name (Fairy Slingshot and Fairy Bow with their bag, the Goron Bracelet). Not possible: per-placement flags (an opened chest): those flags have no default value and no sequence node sets one |
 | Keys placed outside their dungeon; "start with" keys | 1 |
 | Debug-menu warp leaves areas untouched | **Settled 2026-11-23:** a new file warped into the Forest Temple keeps its doors locked and 0 small keys |
-| Shortening each cutscene and keeping what it sets | **List done 2026-11-25** (`docs/CUTSCENES.md`: what each one sets, gives and who asks whether it was played; timelines can be read and written). The change itself: every area. Still open: what the game's own skip keeps, and a flowchart cutscene's real length |
+| Skipping each cutscene automatically and keeping what it sets (D54) | **List done 2026-11-25** (`docs/CUTSCENES.md`: what each one sets, gives and who asks whether it was played; timelines can be read and written). **The way researched 2026-11-28** (`docs/RESEARCH_cutscene_autoskip.md`): mark played / condense. First tried in game in phase 2, part 5; if the data way fails, a code patch comes back as a decision |
 | Shop families: shelves that appear only while a flag holds | 2 |
 | Scrubs (15) and shop shelves (44) look low next to the N64 game | 2-3, as those areas are mapped |
 | Starting as adult | 3 |
