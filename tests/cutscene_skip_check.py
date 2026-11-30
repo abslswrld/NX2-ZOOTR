@@ -202,8 +202,10 @@ def main(romfs):
         good &= check('  nothing else is written (%s)' % ', '.join(written),
                       sorted(x[:-3] if x.endswith('.zs') else x for x in written)
                       == sorted([cs.OPENING_FLOW, START, build_mod.RESTBL_PATH.replace(os.sep, '/')[:-3],
-                                 # part 6 (tests/item_scenes_check.py): Saria's gift, the tutorial screens
-                                 cs.BRIDGE_FLOW, build_mod.EVENT_INFO, cs.GUIDE_FLOW] + list(cs.GUIDE_CALLS)),
+                                 # part 6 (tests/item_scenes_check.py): Saria's gift, the tutorial screens,
+                                 # the Kokiri Sword's chest
+                                 cs.BRIDGE_FLOW, build_mod.EVENT_INFO, cs.GUIDE_FLOW, cs.SWORD_FLOW]
+                                 + list(cs.GUIDE_CALLS)),
                       written)
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             try:

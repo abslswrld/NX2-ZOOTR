@@ -3,14 +3,16 @@ item tutorial screens.
 
     python tests/item_scenes_check.py "<romfs>"
 
-What it checks (tools/cutscene_skip.py, bridge_edit, guides_edit, guide_call_edit):
+What it checks (tools/cutscene_skip.py, bridge_edit, guides_edit, guide_call_edit, sword_edit):
 - **From the game's files, what the fix rests on.** Walking onto the bridge (Goto_HyruleCastle<
   KokiriForest_ArriveLostWood>) plays Saria's goodbye and then Saria handing over the ocarina (Dm_Kokiri_0155,
   which adds the Fairy Ocarina: LW_SARIA_GIFT's data); the event's row in GameAnalyzedEventInfo names no flow
   files. Every item get (Dm_SY_GetInEvent<GetInEvent>, the chests, Dm_SY_Get) calls ActionGuide<ActionGuide>, the
   shops (DisplayShop) ActionGuide<ActionGuideForShop>; those two entries set nothing but the UI_IsNeedOpen*
   flags to false (and the menu's tab). The three gets that open a screen themselves call it once each. The flow
-  files a gift runs are among those the game's events that call Dm_SY_GetInEvent name.
+  files a gift runs are among those the game's events that call Dm_SY_GetInEvent name. The Kokiri Sword's chest
+  (Get_StoneOfForest<GetSword>) plays the chest's opening, then Dm_Kokiri_0063, which has one fade-in; any other
+  item in that chest removes the event (build_mod.CHEST_EVENTS).
 - **A build with --fix skip_cutscenes, nothing placed.** Read back from the mod folder:
   - on the bridge no scene is played; both are marked played; in order: the goodbye's mark, the step after it
     as before, the hand-over's mark, a fade-in, the event NX2_SariaGift giving the Fairy Ocarina with the get
@@ -20,10 +22,12 @@ What it checks (tools/cutscene_skip.py, bridge_edit, guides_edit, guide_call_edi
   - ActionGuide<ActionGuide> and <ActionGuideForShop> open no screen; they still set the same flags; the other
     entry points of ActionGuide are as they were;
   - in each of the three gets the screen's call is no longer reached and whatever led to it goes where it went;
-    nothing else in those flows changed.
+    nothing else in those flows changed;
+  - the Kokiri Sword's chest still plays the chest's opening but not Dm_Kokiri_0063: its "played" mark, the
+    scene's own fade-in, then the step after it as before; nothing else in the flow changed.
 - **LW_SARIA_GIFT=Item_Boomerang with the fix:** the event NX2_SariaGift is the hold-up call with the boomerang,
   then the fade-out. **Without the fix:** the check is still the cutscene's (Dm_Kokiri_0155 edited), the bridge
-  flow not written.
+  flow and the sword's chest flow not written.
 
 Only reads the game; builds go to a temporary folder that is removed again.
 """
@@ -130,6 +134,17 @@ def main(romfs):
     good &= check('  the three gets that open a screen themselves call it once each (%s)'
                   % ', '.join('%s %s' % (p.split('/')[-1], cs.GUIDE_CALLS[p]) for p in sorted(once)),
                   all(n == 1 for n in once.values()), once)
+    sword = flow(cs.SWORD_FLOW)
+    s_start = sword.entry_point(cs.SWORD_ENTRY).main
+    s_facts = cutscene_list.flow_facts(sword, s_start)
+    good &= check('the Kokiri Sword\'s chest (%s<%s>) plays the chest\'s opening, then %s; another item removes '
+                  'that event (CHEST_EVENTS)' % (cs.SWORD_FLOW.split('/')[-1], cs.SWORD_ENTRY, cs.SWORD_SCENE),
+                  s_facts['next'] == ['Dm_SY_Treasurebox', cs.SWORD_SCENE]
+                  and build_mod.CHEST_EVENTS['Get_StoneOfForest_GetSword'][0] == 'remove', s_facts['next'])
+    scene = flow(cs.SWORD_SCENE_FLOW)
+    scene_fades = [scene.events[k] for k in scene.reachable(scene.entry_point(cs.SWORD_SCENE_ENTRY).main)
+                   if scene.events[k].type == 'action' and name_of(scene, scene.events[k]) == cs.FADE_IN]
+    good &= check('  %s has one fade-in (it starts on a black screen)' % cs.SWORD_SCENE, len(scene_fades) == 1)
 
     # ================================================================== a build with the fix, nothing placed
     with tempfile.TemporaryDirectory() as tmp:
@@ -221,6 +236,30 @@ def main(romfs):
                           % (path.split('/')[-1], entry, o.events[call].name,
                              ', '.join(o.events[k].name for k in led), o.events[nxt].name if nxt is not None else '-'),
                           ok and bool(led))
+        nsword = flow(cs.SWORD_FLOW, folder)
+        t = [k for k in sword.reachable(s_start) if sword.events[k].type == 'action'
+             and name_of(sword, sword.events[k]) == cs.TRANSITION
+             and sword.events[k].params.get('EventName') == cs.SWORD_SCENE][0]
+        led = sword.links_to(t)
+        ns_start = nsword.entry_point(cs.SWORD_ENTRY).main
+        n_facts = cutscene_list.flow_facts(nsword, ns_start)
+        mark = [k for k in nsword.reachable(ns_start) if nsword.events[k].type == 'action'
+                and name_of(nsword, nsword.events[k]) == SET_BOOL
+                and str(nsword.events[k].params.get('GameDataName')) == cs.PLAYED + cs.SWORD_SCENE]
+        fin = nsword.events[mark[0]].next if len(mark) == 1 else None
+        ok = len(mark) == 1 and len(led) == 1 and nsword.events[led[0]].next == mark[0] \
+            and fin is not None and name_of(nsword, nsword.events[fin]) == cs.FADE_IN \
+            and dict(nsword.events[fin].params) == dict(scene_fades[0].params) \
+            and nsword.events[fin].next == sword.events[t].next
+        good &= check('read back, the Kokiri Sword\'s chest: the opening still played, %s not; marked played, then '
+                      'the scene\'s own fade-in, then on as before (%s)'
+                      % (cs.SWORD_SCENE, sword.events[sword.events[t].next].name),
+                      ok and n_facts['next'] == ['Dm_SY_Treasurebox'], (n_facts['next'], mark))
+        same = all(vars(a) == vars(b) for k, (a, b) in enumerate(zip(sword.events, nsword.events))
+                   if k not in led and k != t) \
+            and [(ep.name, ep.main) for ep in sword.entry_points] == [(ep.name, ep.main) for ep in nsword.entry_points] \
+            and len(nsword.events) == len(sword.events) + 2
+        good &= check('  nothing else in %s changed (two steps added)' % cs.SWORD_FLOW.split('/')[-1], same)
 
         # ============================================================== the boomerang on the bridge; no fix
         with contextlib.redirect_stdout(io.StringIO()):
@@ -237,6 +276,8 @@ def main(romfs):
         good &= check('  without the fix: the cutscene %s gives it, the bridge flow is not written' % cs.BRIDGE_SCENES[1],
                       plain(cs.BRIDGE_FLOW, nofix) is None
                       and plain('Event/EventFlow/%s.bfevfl' % cs.BRIDGE_SCENES[1], nofix) is not None)
+        good &= check('  without the fix: the Kokiri Sword\'s chest flow is not written',
+                      plain(cs.SWORD_FLOW, nofix) is None)
 
     print()
     print('ALL OK' if good else 'SOMETHING FAILED')

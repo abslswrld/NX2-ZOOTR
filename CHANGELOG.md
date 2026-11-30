@@ -2,6 +2,28 @@
 
 Newest first. Dates are when the work was done.
 
+## 2026-11-30
+
+### Phase 2, part 6, round 2: the Kokiri Sword's scene (to test in game)
+- **Round 1 in game (2026-11-29):**
+  - Good: the bridge (no Saria scene, fade in on the Boomerang held up, fade out to Hyrule Field), Mido's top
+    left chest with the slingshot (no buttons screen), and arriving in Hyrule Field (nothing stops Link).
+  - Not fixed: the Kokiri Sword chest still played the whole scene of Link drawing the sword and putting it on
+    his back (`Dm_Kokiri_0063`).
+  - Not part 6: after buying the Deku Shield, the shop's Kokiri said he saw Link buy the shield and gave his
+    short tutorial. That is a talk, which part 6 does not change.
+- **Found:** the sword chest's own opening event (`Get_StoneOfForest_GetSword`) runs in three steps: the
+  chest's usual opening, then `Dm_Kokiri_0063`, then Navi's balloon note about Mido. The chest keeps that event
+  while it holds the sword; with any other item `CHEST_EVENTS` already removes it. No tutorial screen is opened
+  anywhere in that path.
+- **`Event/EventFlow/Get_StoneOfForest`, entry `GetSword`:** `Dm_Kokiri_0063` is marked played instead of
+  played. Then comes the scene's own fade-in, because the chest's opening ends on a black screen for the sword.
+  Navi's note follows as before.
+- **Open:** the scene was also what put the sword on Link. Whether the chest's get alone does that is to be
+  seen in game.
+- `tests/item_scenes_check.py`: 4 more checks. `tests/cutscene_skip_check.py` expects the sword chest's flow
+  too.
+
 ## 2026-11-29
 
 ### Phase 2, part 6: item scenes, starting with Saria's gift; the item tutorial screens (to test in game)

@@ -497,6 +497,14 @@ sets, gives or warps is still there.
      gets open a screen themselves (the Goron Bracelet, a dungeon map in a chest, the ocarina guide when Link
      first comes into Hyrule Field, which also started free ocarina playing): those calls are left out too.
      Screens from talks, signs and Navi are not changed.
+   **Round 1 in game 2026-11-29:** the bridge (no Saria scene, fade in on the Boomerang held up, fade out to
+   Hyrule Field), Mido's slingshot chest (no buttons screen) and the arrival in Hyrule Field were good. The
+   Kokiri Sword chest still played `Dm_Kokiri_0063` (Link draws the sword and puts it on his back), and after
+   the Deku Shield the shop's Kokiri gave his talk about it (a talk: part 7).
+   **Round 2 built 2026-11-30, to test in game:** the sword chest's own opening event
+   (`Get_StoneOfForest<GetSword>`, kept while the chest holds the sword) plays the chest's opening, then
+   `Dm_Kokiri_0063`: that scene is marked played, then its own fade-in (the chest's opening ends black for the
+   sword), then Navi's note as before. The scene also put the sword on Link: in game, whether the get alone does.
 7. **Kokiri Forest's other story scenes, and Navi:** the rest of the forest's story scenes from the cutscene
    list, talk-only ones with no text where it can be done (the Deku Tree's speech; Mido after the Deku Tree
    keeps only his wall flag and the rest of what he sets); Navi's balloon notes that stop Link, found from

@@ -182,7 +182,8 @@ Game fixes (--fix NAME, see FIXES and FILE_FIXES):
                              is marked played and her handing over the ocarina becomes a fade in, Link holding
                              up the item (Dm_SY_GetInEvent, the event NX2_SariaGift: LW_SARIA_GIFT's item,
                              the Fairy Ocarina when not placed) and a fade out; the item tutorial screens after
-                             a get are left out (ActionGuide)
+                             a get are left out (ActionGuide); the Kokiri Sword's chest, while it holds the
+                             sword, marks Dm_Kokiri_0063 (Link puts the sword on his back) played
     skippable_opening       the opening cutscene (Dm_Kokiri_0000) can be skipped like every other cutscene:
                              removes its "DisableSkip" setting (only the opening, the title screen and the
                              staff credits have it). A new file then also starts with Kokiri Forest marked
@@ -5064,6 +5065,13 @@ def main(argv):
                 ef = evfl.loads(old)
                 said += cutscene_skip.guide_call_edit(ef.flowchart, path)
                 out.write(path, src, old, flow_write_checked(ef))
+            # the Kokiri Sword's chest (its event runs only while the chest holds the sword)
+            src, old = out.read(cutscene_skip.SWORD_FLOW)
+            ef = evfl.loads(old)
+            said += cutscene_skip.sword_edit(ef.flowchart, evfl.loads(out.read(cutscene_skip.SWORD_SCENE_FLOW)[1])
+                                             .flowchart, key_set_template(evfl.loads(
+                                                 out.read(KEY_SET_FLOW)[1]).flowchart))
+            out.write(cutscene_skip.SWORD_FLOW, src, old, flow_write_checked(ef))
             for line in said:
                 print('fix %-28s %s' % (name, line))
             print('fix %-28s a new file starts with %s' % (name, ', '.join(

@@ -69,6 +69,13 @@ Phase 2, part 6: item scenes, starting with Saria's gift; the item tutorial scre
    OpenActionGuideSceenForOcarina, its screen and then the free ocarina playing, Dm_SY_Ocarina): those calls
    are left out (GUIDE_CALLS). Not changed: screens that come from a talk, a sign or Navi (a button press),
    and the one when Link first plays the ocarina (Dm_SY_Ocarina).
+3. The Kokiri Sword's chest, while it holds the sword (its opening event Get_StoneOfForest_GetSword is kept
+   then; build_mod.CHEST_EVENTS removes it with any other item): the chest's usual opening
+   (Dm_SY_Treasurebox: Link holds up the sword, the "You got" window, the sword added; for the sword it ends
+   with the screen faded out), then Dm_Kokiri_0063 (Link draws the sword and puts it on his back, 10 s; it
+   starts with a fade-in), then Navi's balloon note about Mido. Seen in game (2026-11-29): the whole scene
+   still played. Here it is marked played, then the scene's own fade-in, then the note as before. The scene
+   also equipped the sword: whether the chest's get alone puts it on Link is to be seen in game.
 
 Used by tools/build_mod.py; tests/cutscene_skip_check.py reads it all back.
 """
@@ -230,6 +237,13 @@ GUIDE_CALLS = {
     'Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl': 'OpenActionGuideSceenForOcarina',   # first in Hyrule Field
 }
 
+# the Kokiri Sword's chest (its opening event Get_StoneOfForest_GetSword, kept while it holds the sword)
+SWORD_FLOW = 'Event/EventFlow/Get_StoneOfForest.bfevfl'
+SWORD_ENTRY = 'GetSword'
+SWORD_SCENE = 'Dm_Kokiri_0063'                     # Link draws the sword and puts it on his back
+SWORD_SCENE_FLOW = 'Event/EventFlow/Dm_Kokiri_0063.bfevfl'
+SWORD_SCENE_ENTRY = 'C01'                          # what its EntryPoint0 calls: the scene itself
+
 
 def _only(hits, where, what):
     if len(hits) != 1:
@@ -284,6 +298,32 @@ def bridge_edit(fc, set_template):
             % (BRIDGE_ENTRY, BRIDGE_SCENES[0], fc.events[p1].name, fc.events[on].name, BRIDGE_SCENES[1],
                fc.events[p2].name, fc.events[fin].name, SARIA_ITEM, GIFT_EVENT, GIFT_CALL[0], GIFT_CALL[1],
                fc.events[out].name, fc.events[after].name)]
+
+
+def sword_edit(fc, scene_fc, set_template):
+    """the Kokiri Sword's chest (SWORD_FLOW<SWORD_ENTRY>): SWORD_SCENE marked played instead of played, then the
+    scene's own fade-in (scene_fc: the scene's flow); returns lines saying what was changed"""
+    where = '%s<%s>' % (SWORD_FLOW, SWORD_ENTRY)
+    start = fc.entry_point(SWORD_ENTRY).main
+    t = _only([i for i in fc.reachable(start) if fc.events[i].type == 'action'
+               and _name(fc, fc.events[i]) == TRANSITION
+               and (fc.events[i].params or {}).get('EventName') == SWORD_SCENE], where,
+              'the step that plays %s' % SWORD_SCENE)
+    after = fc.events[t].next
+    fade = _only([i for i in scene_fc.reachable(scene_fc.entry_point(SWORD_SCENE_ENTRY).main)
+                  if scene_fc.events[i].type == 'action' and _name(scene_fc, scene_fc.events[i]) == FADE_IN],
+                 SWORD_SCENE_FLOW, 'the fade-in')
+    ui =_actor(fc, scene_fc.actors[scene_fc.events[fade].actor])
+    fin = fc.add_action(ui, FADE_IN[1], evfl.Params(scene_fc.events[fade].params), next=after)
+    p = played_step(fc, set_template, SWORD_SCENE, fin)
+    if fc.repoint(t, p, keep=(p,)) != 1:
+        raise SystemExit('%s: %s is not reached once' % (where, SWORD_SCENE))
+    if t in fc.reachable(start):
+        raise SystemExit('%s: %s still reached' % (where, SWORD_SCENE))
+    fc.update_entry_points()
+    return ['%s: %s marked played (%s), then the scene\'s own fade-in (%s), then on as before (%s)'
+            % (SWORD_ENTRY, SWORD_SCENE, fc.events[p].name, fc.events[fin].name,
+               fc.events[after].name if after is not None else 'the end')]
 
 
 def flows_run(read_flow, calls):
