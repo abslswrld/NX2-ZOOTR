@@ -482,7 +482,7 @@ sets, gives or warps is still there.
    own `Dm_SY_GetInEvent`), and Link goes on to Hyrule Field; `LW_SARIA_GIFT` moves to that get. The item
    tutorial screens after a get (`ActionGuide`) are cut, for every item. In game: the bridge, and a few gets
    of items that had a tutorial screen.
-   **Built 2026-11-29, to test in game** (`--fix skip_cutscenes`, `tools/cutscene_skip.py`,
+   **Built 2026-11-29, passed in game 2026-12-01 in the second round** (`--fix skip_cutscenes`, `tools/cutscene_skip.py`,
    `tests/item_scenes_check.py`). Found in the game's files on the way:
    - the bridge (`Goto_HyruleCastle<KokiriForest_ArriveLostWood>`) is already black when the goodbye would
      start (its own fade-out); after the goodbye's mark the flow goes straight on, and in the hand-over's
@@ -501,10 +501,11 @@ sets, gives or warps is still there.
    Hyrule Field), Mido's slingshot chest (no buttons screen) and the arrival in Hyrule Field were good. The
    Kokiri Sword chest still played `Dm_Kokiri_0063` (Link draws the sword and puts it on his back), and after
    the Deku Shield the shop's Kokiri gave his talk about it (a talk: part 7).
-   **Round 2 built 2026-11-30, to test in game:** the sword chest's own opening event
+   **Round 2, passed in game 2026-12-01:** the sword chest's own opening event
    (`Get_StoneOfForest<GetSword>`, kept while the chest holds the sword) plays the chest's opening, then
    `Dm_Kokiri_0063`: that scene is marked played, then its own fade-in (the chest's opening ends black for the
-   sword), then Navi's note as before. The scene also put the sword on Link: in game, whether the get alone does.
+   sword), then Navi's note as before. In game: no sword scene, the screen fades back in on Link, and the sword
+   is on Link's back and swings (the get alone equips it).
 7. **Kokiri Forest's other story scenes, and Navi:** the rest of the forest's story scenes from the cutscene
    list, talk-only ones with no text where it can be done (the Deku Tree's speech; Mido after the Deku Tree
    keeps only his wall flag and the rest of what he sets); Navi's balloon notes that stop Link, found from

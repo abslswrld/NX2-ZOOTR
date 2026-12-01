@@ -2,6 +2,13 @@
 
 Newest first. Dates are when the work was done.
 
+## 2026-12-01
+
+### Phase 2, part 6 passed in game
+- **Round 2 in game:** at the Kokiri Sword chest there is no scene of Link drawing the sword; the screen fades
+  back in on Link with no long black screen. The sword is on Link's back and swings with the attack button, so
+  the chest's get alone equips it (the open question of round 2).
+
 ## 2026-11-30
 
 ### Phase 2, part 6, round 2: the Kokiri Sword's scene (to test in game)
