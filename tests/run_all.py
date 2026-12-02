@@ -62,6 +62,7 @@ STEPS = [
     ('shop_family_check', 'Upgrade families on a shop shelf check'),
     ('kokiri_forest_check', 'Kokiri Forest closed out check (every spot, exit setting, cutscenes)'),
     ('cutscene_skip_check', 'Cutscenes skipped automatically check (a new file straight into play)'),
+    ('item_scenes_check', "Item scenes check (Saria's gift on the bridge, item tutorial screens)"),
     ('cutscene_list_check', 'Timeline reader and cutscene list check'),
     ('roundtrip', 'Round-trip test (Event, RSDB, Mals, GameData, Pack, System, AI, Logic, Sequence)'),
 ]
@@ -78,7 +79,7 @@ SECONDS = {'ground_lift_check': 114, 'roundtrip': 103, 'families_check': 70, 'sk
            'start_state_check': 10, 'chest_check': 8, 'three_chest_check': 7, 'forest_temple_keys_check': 6,
            'gift_check': 6, 'ground_prog_check': 5, 'kokiri_neighbours_check': 25,
            'shop_shelf_keys_check': 15, 'shop_family_check': 40,
-           'kokiri_forest_check': 120, 'cutscene_skip_check': 15}
+           'kokiri_forest_check': 120, 'cutscene_skip_check': 15, 'item_scenes_check': 25}
 
 
 def mmss(s):

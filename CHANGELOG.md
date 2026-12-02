@@ -2,7 +2,62 @@
 
 Newest first. Dates are when the work was done.
 
+## 2026-12-01
+
+### Phase 2, part 6 passed in game
+- **Round 2 in game:** at the Kokiri Sword chest there is no scene of Link drawing the sword; the screen fades
+  back in on Link with no long black screen. The sword is on Link's back and swings with the attack button, so
+  the chest's get alone equips it (the open question of round 2).
+
+## 2026-11-30
+
+### Phase 2, part 6, round 2: the Kokiri Sword's scene (to test in game)
+- **Round 1 in game (2026-11-29):**
+  - Good: the bridge (no Saria scene, fade in on the Boomerang held up, fade out to Hyrule Field), Mido's top
+    left chest with the slingshot (no buttons screen), and arriving in Hyrule Field (nothing stops Link).
+  - Not fixed: the Kokiri Sword chest still played the whole scene of Link drawing the sword and putting it on
+    his back (`Dm_Kokiri_0063`).
+  - Not part 6: after buying the Deku Shield, the shop's Kokiri said he saw Link buy the shield and gave his
+    short tutorial. That is a talk, which part 6 does not change.
+- **Found:** the sword chest's own opening event (`Get_StoneOfForest_GetSword`) runs in three steps: the
+  chest's usual opening, then `Dm_Kokiri_0063`, then Navi's balloon note about Mido. The chest keeps that event
+  while it holds the sword; with any other item `CHEST_EVENTS` already removes it. No tutorial screen is opened
+  anywhere in that path.
+- **`Event/EventFlow/Get_StoneOfForest`, entry `GetSword`:** `Dm_Kokiri_0063` is marked played instead of
+  played. Then comes the scene's own fade-in, because the chest's opening ends on a black screen for the sword.
+  Navi's note follows as before.
+- **Open:** the scene was also what put the sword on Link. Whether the chest's get alone does that is to be
+  seen in game.
+- `tests/item_scenes_check.py`: 4 more checks. `tests/cutscene_skip_check.py` expects the sword chest's flow
+  too.
+
 ## 2026-11-29
+
+### Phase 2, part 6: item scenes, starting with Saria's gift; the item tutorial screens (to test in game)
+Branch `claude/item-scenes`. Test build and checklist: `out\TEST_CHECKLIST.md`. Part of `--fix skip_cutscenes`
+(`tools/cutscene_skip.py`).
+- **Saria's gift on the bridge (`Event/EventFlow/Goto_HyruleCastle`, entry `KokiriForest_ArriveLostWood`).**
+  Saria's goodbye (`Dm_Kokiri_0150`) and her handing over the ocarina (`Dm_Kokiri_0155`) are marked played
+  instead of played. After the goodbye's mark the flow goes straight on (the screen is already black from the
+  bridge's own fade-out). In the hand-over's place: a fade-in, Link holds up the item
+  (`Dm_SY_GetInEvent<GetInEvent>`, a new event named `NX2_SariaGift`), a fade-out, then Hyrule Field as before.
+- **`LW_SARIA_GIFT`** is that call when the fix is on: the builder's gift code places the check's item there
+  (families, the seed bag with the slingshot, an ocarina with the get window). Not placed, it gives the Fairy
+  Ocarina with the get window, as before.
+- **`RSDB/GameAnalyzedEventInfo`**: the bridge event's row names the flow files the gift may run (it named
+  none; an event only runs the flow files its row names).
+- **The item tutorial screens** (`Event/EventFlow/ActionGuide`): in the entries every get calls
+  (`ActionGuide`, `ActionGuideForShop`) the screens and the waits in front of them are left out. The
+  "needs opening" flags are still cleared and the menu tab is still set. The three gets that open a screen
+  themselves no longer do:
+  - the Goron Bracelet (`Dm_SY_GetInEvent<GetInEvent_Goron>`);
+  - a dungeon map in a chest (`Dm_SY_Treasurebox`);
+  - the ocarina guide and free ocarina playing when Link first comes into Hyrule Field
+    (`Dm_SY_BancChangeArrive`).
+- **Not changed:** screens that come from a talk, a sign or Navi, and the one when Link first plays the
+  ocarina.
+- `tests/item_scenes_check.py` (in `run_tests.bat`). `tests/cutscene_skip_check.py` now expects part 6's files
+  too.
 
 ### Phase 2, part 5 passed in game: a new file loads straight into play
 - Straight to Link in his house, no movie, no Deku Tree scene, no long black screen, Navi next to him: good.

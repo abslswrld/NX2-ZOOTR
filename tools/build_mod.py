@@ -178,8 +178,13 @@ Game fixes (--fix NAME, see FIXES and FILE_FIXES):
                              played instead of played (their steps kept: time 06:00, the quest step, the
                              autosave), and a new file starts with Link's walk out of his house, Saria's wave
                              and her stop outside, the basic controls guide and the Kokiri in front of the
-                             shop already played, with what they set
-    skippable_opening        the opening cutscene (Dm_Kokiri_0000) can be skipped like every other cutscene:
+                             shop already played, with what they set. Part 6: on the bridge Saria's goodbye
+                             is marked played and her handing over the ocarina becomes a fade in, Link holding
+                             up the item (Dm_SY_GetInEvent, the event NX2_SariaGift: LW_SARIA_GIFT's item,
+                             the Fairy Ocarina when not placed) and a fade out; the item tutorial screens after
+                             a get are left out (ActionGuide); the Kokiri Sword's chest, while it holds the
+                             sword, marks Dm_Kokiri_0063 (Link puts the sword on his back) played
+    skippable_opening       the opening cutscene (Dm_Kokiri_0000) can be skipped like every other cutscene:
                              removes its "DisableSkip" setting (only the opening, the title screen and the
                              staff credits have it). A new file then also starts with Kokiri Forest marked
                              as visited, so its map is open from the start (OPENING_VISITED)
@@ -4772,6 +4777,19 @@ def main(argv):
     scrub_pairs = {}                                   # check id -> (first, second): scrubs (scrub_flow_edit)
     shop_pairs = {}                                    # check id -> (first, second): shop shelves (shop_family_edit)
     world = World()
+    if 'skip_cutscenes' in a.fix:
+        # a cutscene gift whose scene is skipped becomes a gift (cutscene_skip.GIFT_MOVES: Saria's on the
+        # bridge, the event the fix adds); not placed, it gives what the scene gave, the way a gift gives it
+        for cid, (was, gift) in sorted(cutscene_skip.GIFT_MOVES.items()):
+            loc = find_check(world, cid)[2]
+            if (loc.get('cutscene') or {}).get('flow') != was or (loc.get('cutscene') or {}).get('item') \
+                    != gift['item'] or loc.get('gift'):
+                raise SystemExit('%s: not the cutscene gift %s of %s (data differs from what the fix was made '
+                                 'for)' % (cid, was, gift['item']))
+            del loc['cutscene']
+            loc['gift'] = dict(gift)
+            if not any(c == cid for c, _ in assignments):
+                assignments.append((cid, gift['item']))
     shop_family_guard(world, assignments)              # one upgrade of a family per shop (decision 51)
     # CHECK_ID=First>Second>Third: a three-level family (THREE_LEVEL_FAMILIES). In a small chest: planned as
     # First, the chest made the family's own chest further down (tools/three_chest.py). Anywhere else a pair can
@@ -5016,6 +5034,44 @@ def main(argv):
             said = cutscene_skip.opening_edit(ef.flowchart, key_set_template(evfl.loads(
                 out.read(KEY_SET_FLOW)[1]).flowchart))
             out.write(cutscene_skip.OPENING_FLOW, src, old, flow_write_checked(ef))
+            # Saria's gift on the bridge, and the list of flow files the bridge's event may run
+            src, old = out.read(cutscene_skip.BRIDGE_FLOW)
+            ef = evfl.loads(old)
+            said += cutscene_skip.bridge_edit(ef.flowchart, key_set_template(evfl.loads(
+                out.read(KEY_SET_FLOW)[1]).flowchart))
+            out.write(cutscene_skip.BRIDGE_FLOW, src, old, flow_write_checked(ef))
+            flows = cutscene_skip.flows_run(lambda n: evfl.loads(out.read(flow_path(n))[1]).flowchart,
+                                            [cutscene_skip.GIFT_CALL, cutscene_skip.DIRECT_CALL])
+            src, old = out.read(EVENT_INFO)
+            doc = byml.loads(old)
+            cutscene_skip.bridge_row(doc.root, flows)
+            new = byml.dumps(doc)
+            was_rows, back = byml.loads(old).root, byml.loads(new).root
+            if [r for r in back if r['__RowId'] != cutscene_skip.BRIDGE_ENTRY] \
+                    != [r for r in was_rows if r['__RowId'] != cutscene_skip.BRIDGE_ENTRY] \
+                    or [dict(r) for r in back if r['__RowId'] == cutscene_skip.BRIDGE_ENTRY] \
+                    != [dict(r, SubFlowList=flows) for r in was_rows if r['__RowId'] == cutscene_skip.BRIDGE_ENTRY]:
+                raise SystemExit('read-back: %s differs from what was intended' % EVENT_INFO)
+            out.write(EVENT_INFO, src, old, new)
+            said.append('%s: row %s names the flow files its gift may run: %s'
+                        % (EVENT_INFO, cutscene_skip.BRIDGE_ENTRY, ', '.join(flows)))
+            # the item tutorial screens
+            src, old = out.read(cutscene_skip.GUIDE_FLOW)
+            ef = evfl.loads(old)
+            said += cutscene_skip.guides_edit(ef.flowchart)
+            out.write(cutscene_skip.GUIDE_FLOW, src, old, flow_write_checked(ef))
+            for path in sorted(cutscene_skip.GUIDE_CALLS):
+                src, old = out.read(path)
+                ef = evfl.loads(old)
+                said += cutscene_skip.guide_call_edit(ef.flowchart, path)
+                out.write(path, src, old, flow_write_checked(ef))
+            # the Kokiri Sword's chest (its event runs only while the chest holds the sword)
+            src, old = out.read(cutscene_skip.SWORD_FLOW)
+            ef = evfl.loads(old)
+            said += cutscene_skip.sword_edit(ef.flowchart, evfl.loads(out.read(cutscene_skip.SWORD_SCENE_FLOW)[1])
+                                             .flowchart, key_set_template(evfl.loads(
+                                                 out.read(KEY_SET_FLOW)[1]).flowchart))
+            out.write(cutscene_skip.SWORD_FLOW, src, old, flow_write_checked(ef))
             for line in said:
                 print('fix %-28s %s' % (name, line))
             print('fix %-28s a new file starts with %s' % (name, ', '.join(
