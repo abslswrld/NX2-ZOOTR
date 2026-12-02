@@ -2,6 +2,12 @@
 
 Newest first. Dates are when the work was done.
 
+## 2026-12-02
+
+### Roadmap: the shop Kokiri's Deku Shield talk added to phase 2, part 7
+- `docs/ROADMAP.md`, part 7 (Kokiri Forest's other story scenes, and Navi): the Kokiri Shop's Kokiri, who after
+  Link buys the Deku Shield says he saw it and gives his short tutorial (seen in part 6's round 1).
+
 ## 2026-12-01
 
 ### Phase 2, part 6 passed in game

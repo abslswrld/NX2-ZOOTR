@@ -508,8 +508,9 @@ sets, gives or warps is still there.
    is on Link's back and swings (the get alone equips it).
 7. **Kokiri Forest's other story scenes, and Navi:** the rest of the forest's story scenes from the cutscene
    list, talk-only ones with no text where it can be done (the Deku Tree's speech; Mido after the Deku Tree
-   keeps only his wall flag and the rest of what he sets); Navi's balloon notes that stop Link, found from
-   the maps, played from the start.
+   keeps only his wall flag and the rest of what he sets; the Kokiri Shop's Kokiri, who after Link buys the
+   Deku Shield says he saw it and gives his short tutorial, found in part 6's round 1); Navi's balloon notes
+   that stop Link, found from the maps, played from the start.
 8. **The Forest Temple's story scenes:** its 18 story cutscenes from the cutscene list skipped the same way;
    Saria giving the reward gets part 6's item fade. In game: the debug menu's warp.
 9. **Lost Woods, the map spots:** check IDs, regions and rules for the 22 spots, the every-spot script, an
